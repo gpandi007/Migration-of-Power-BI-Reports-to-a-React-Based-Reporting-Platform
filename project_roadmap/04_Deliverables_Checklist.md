@@ -1,0 +1,28 @@
+# Deliverables Checklist
+
+This checklist tracks all major outputs required throughout the project.
+
+- [ ] Business Requirements Document (Client)
+- [ ] UAT Sign-off (Client)
+- [ ] Report Documentation (Power BI SME)
+- [ ] KPI Logic & Mapping Documents (Power BI SME)
+- [ ] Architecture Diagram (Solution Architect)
+- [ ] Project Plan (Team Lead)
+- [ ] Technical Design Document (Solution Architect)
+- [ ] Source-to-Target Mapping (Data Engineer)
+- [ ] ETL Pipelines (Data Engineer)
+- [ ] PostgreSQL Schema / Tables (Data Engineer)
+- [ ] Data Validation Reports (Data Engineer)
+- [ ] API Contracts (API Team)
+- [ ] Swagger API Documentation (API Team)
+- [ ] REST Services (API Team)
+- [ ] Figma Wireframes & UI Designs (UI/UX Designer)
+- [ ] UI Guidelines (UI/UX Designer)
+- [ ] React Application / Dashboards (Frontend Developer)
+- [ ] QA Test Cases (QA/Tester)
+- [ ] Defect Reports (QA/Tester)
+- [ ] Test Summary Report (QA/Tester)
+- [ ] Governance Policies (Data Governance)
+- [ ] Data Dictionary (Data Governance)
+- [ ] Deployment Pipelines (CI/CD) (DevOps Engineer)
+- [ ] Optimized PostgreSQL Database (DBA)
