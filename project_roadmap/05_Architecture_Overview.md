@@ -22,7 +22,7 @@ graph LR
     end
 
     subgraph Frontend Application
-        G[React Web App\nInteractive Dashboards & Reports]
+        G[React-based Visuals Replacing Power BI\nInteractive Dashboards & Reports]
     end
 
     A -->|Raw Data| D
