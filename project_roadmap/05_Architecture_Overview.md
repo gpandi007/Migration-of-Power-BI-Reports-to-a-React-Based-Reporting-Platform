@@ -1,56 +1,48 @@
 # Architecture Overview
 
-This document provides a high-level explanation of the system architecture for the migration of Power BI reports to a custom React-based reporting platform. This overview is designed to help the client understand the end-to-end flow of data from source systems to the final user interface.
+This document provides a high-level explanation of the system architecture for the migration of the ACOT Power BI dashboard to a custom React-based reporting platform. This overview is designed to help the client understand the end-to-end flow of data from the source system to the final user interface, alongside operational integrations like CI/CD and monitoring.
 
 ## High-Level Architecture Diagram
 
 ```mermaid
 graph LR
-    subgraph Data Sources
-        A[Databricks]
-        B[SharePoint]
-        C[Enterprise Data]
-    end
+    %% Operations & Orchestration
+    Git[Git\nCI/CD] -.->|Deploys to| EKS
 
-    subgraph Data Engineering & Storage
-        D[ETL Pipeline\nExtraction, Transformation, Load]
-        E[(PostgreSQL Database\nOptimized Storage)]
-    end
+    Airflow[AWS Airflow\nMonitoring] -.->|Monitors| DB[Databricks\nData Source]
 
-    subgraph Backend Services
-        F[REST APIs\nAuthentication, Querying, Pagination]
-    end
+    %% Main Data Flow
+    DB -->|Data| API
 
-    subgraph Frontend Application
-        G[React Web App\nInteractive Dashboards & Reports]
+    %% Deployment Environment
+    subgraph EKS [AWS EKS Deployment]
+        direction LR
+        API[FastAPI\nBackend] -->|Data via REST| UI[React\nDashboard]
     end
-
-    A -->|Raw Data| D
-    B -->|Raw Data| D
-    C -->|Raw Data| D
-    D -->|Clean, Transformed Data| E
-    E -->|Queried Data| F
-    F -->|JSON Payloads| G
 ```
 
-*(Note: The diagram above uses Mermaid syntax. If viewed in a compatible Markdown viewer, it will render as a visual flowchart.)*
+*(Note: The diagram above uses Mermaid syntax. It is structured to ensure no crossed or overlapping lines for clarity. If viewed in a compatible Markdown viewer, it will render as a visual flowchart. This can also be imported directly into a Miro board.)*
 
 ## Component Breakdown
 
-The architecture is divided into four main layers, ensuring modularity, scalability, and performance.
+The architecture is divided into the following main components, ensuring modularity, scalability, and performance.
 
-### 1. Data Sources Layer
-*   **What it does:** This is where the raw data currently lives. It includes platforms like Databricks, SharePoint lists/documents, and other existing enterprise data sources.
-*   **Client Benefit:** We are tapping into existing, trusted data silos without disrupting the systems that generate this data.
+### 1. Data Source (Databricks)
+*   **What it does:** Databricks acts as the sole data source for the ACOT dashboard. It stores, processes, and serves the necessary data to the backend.
+*   **Client Benefit:** Leveraging a single source of truth ensures data consistency and simplifies the data engineering pipeline.
 
-### 2. Data Engineering & Storage Layer (PostgreSQL)
-*   **What it does:** Data is extracted from the source systems via ETL (Extract, Transform, Load) pipelines. The data is cleansed, business logic and transformations are applied, and it is then loaded into a highly optimized PostgreSQL relational database.
-*   **Client Benefit:** By pre-processing and storing the data in a dedicated relational database, we ensure that the dashboards load instantly and run complex calculations efficiently, without overloading the original source systems.
+### 2. Backend Services (FastAPI)
+*   **What it does:** A secure and highly performant API layer built with FastAPI sits between Databricks and the frontend application. It fetches data from Databricks and delivers it efficiently to the frontend.
+*   **Client Benefit:** Acts as a fast, robust gatekeeper. It standardizes how the frontend requests data and provides excellent performance through asynchronous capabilities.
 
-### 3. Backend Services Layer (REST APIs)
-*   **What it does:** A secure API layer sits between the database and the frontend application. It handles requests from the dashboards, queries the PostgreSQL database, and returns the necessary data (often as JSON). It also handles critical functions like user authentication (JWT/OAuth), authorization (role-based access), filtering, sorting, and pagination.
-*   **Client Benefit:** This acts as a secure "gatekeeper." It ensures that users only see the data they are authorized to see, and it standardizes how the frontend asks for data, making future updates or mobile apps much easier to build.
+### 3. Frontend Application (React)
+*   **What it does:** This is the visible replacement for the ACOT Power BI dashboard. It is a modern, responsive web application built using React that consumes the FastAPI endpoints to display interactive charts and dashboards.
+*   **Client Benefit:** A completely custom, branded, and intuitive user interface free from the constraints of standard Power BI.
 
-### 4. Frontend Application Layer (React)
-*   **What it does:** This is the visible replacement for Power BI. It is a modern, responsive web application built using React. It consumes the APIs to display interactive charts, tables, and dashboards. It supports features like drill-downs, filtering, and exporting (to Excel/PDF).
-*   **Client Benefit:** A completely custom, branded, and intuitive user interface tailored exactly to business needs, free from the licensing constraints or structural limitations of out-of-the-box Power BI.
+### 4. Deployment & Orchestration (AWS EKS & Git)
+*   **What it does:** The application is containerized and deployed on AWS Elastic Kubernetes Service (EKS). A Git repository provides the source control and handles the Continuous Integration / Continuous Deployment (CI/CD) pipelines to automate releases.
+*   **Client Benefit:** EKS provides a highly scalable and resilient hosting environment, while Git CI/CD enables fast, reliable, and automated updates to the platform.
+
+### 5. Monitoring (AWS Airflow)
+*   **What it does:** AWS Airflow is utilized for long-running monitoring and orchestration, ensuring the data pipelines and source systems remain healthy and alert teams to any discrepancies.
+*   **Client Benefit:** Proactive monitoring guarantees high availability and data reliability, minimizing downtime or stale dashboards.
